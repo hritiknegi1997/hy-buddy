@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="theme-color" content="#06060f"/>
+<title>Hy Buddy</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100vh;background:#06060f;color:#fff;font-family:'Outfit',sans-serif;overflow-x:hidden}
+@keyframes float {0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes pulse {0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+@keyframes spin  {from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes wave  {0%{transform:scale(1)rotate(0deg)}50%{transform:scale(.95)rotate(180deg)}100%{transform:scale(1)rotate(360deg)}}
+@keyframes glow  {0%,100%{opacity:.4;transform:scale(1)}50%{opacity:.9;transform:scale(1.15)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes twink {0%,100%{opacity:.05}50%{opacity:.6}}
+#stars{position:fixed;inset:0;pointer-events:none;z-index:0}
+.star{position:absolute;border-radius:50%;background:#fff;animation:twink linear infinite}
+#app{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:0 20px 40px}
+#hdr{width:100%;max-width:400px;display:flex;justify-content:center;padding-top:56px}
+#wake-badge{display:inline-flex;align-items:center;gap:6px;border-radius:100px;padding:9px 18px;border:1.5px solid #818cf8;background:rgba(129,140,248,.15);font-size:11px;font-weight:600;color:#818cf8;letter-spacing:.5px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#wake-badge.off{border-color:rgba(255,255,255,.15);background:rgba(255,255,255,.05);color:rgba(255,255,255,.35)}
+#ttl{text-align:center;margin-top:18px}
+#ttl-s{font-size:10px;letter-spacing:6px;color:#818cf8;font-weight:600;text-transform:uppercase;margin-bottom:8px}
+#ttl-n{font-size:44px;font-weight:800;letter-spacing:-1px;background:linear-gradient(135deg,#818cf8,#c084fc,#f472b6);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+#orb-wrap{margin:28px 0 12px;position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
+#orb-glow{position:absolute;inset:-32px;border-radius:50%;background:radial-gradient(circle,#818cf844,#c084fc18,transparent 68%);animation:glow 2.5s ease-in-out infinite}
+#orb{width:176px;height:176px;border-radius:50%;background:conic-gradient(from 0deg,#818cf8,#c084fc,#f472b6,#818cf8);box-shadow:0 0 56px #818cf855,0 0 100px #c084fc18;display:flex;align-items:center;justify-content:center;animation:float 4s ease-in-out infinite;transition:box-shadow .6s}
+#orb-core{width:130px;height:130px;border-radius:50%;background:radial-gradient(circle at 36% 30%,rgba(255,255,255,.2),rgba(6,6,15,.9) 62%);display:flex;align-items:center;justify-content:center}
+#orb-ico{font-size:46px;line-height:1}
+#orb-wrap:active #orb{transform:scale(.92)}
+#phase-lbl{font-size:12px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#818cf8;margin-top:4px}
+#status-lbl{font-size:12px;color:rgba(255,255,255,.38);margin-top:7px;text-align:center;max-width:310px;min-height:18px;line-height:1.5}
+#tx-lbl{font-size:16px;color:rgba(255,255,255,.6);font-style:italic;text-align:center;max-width:300px;margin-top:10px;min-height:24px}
+#resp-box{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:22px;padding:20px 24px;max-width:340px;width:100%;margin-top:14px;display:none}
+#resp-box p{font-size:16px;line-height:1.72;color:rgba(255,255,255,.92)}
+#chips-sec{width:100%;max-width:400px;margin-top:28px}
+#chips-lbl{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,.18);text-align:center;margin-bottom:12px}
+#chips-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:100px;color:rgba(255,255,255,.6);font-size:12px;padding:9px 18px;cursor:pointer;font-family:inherit;font-weight:500;-webkit-tap-highlight-color:transparent}
+.chip:active{transform:scale(.95);background:rgba(255,255,255,.12)}
+#hint-lbl{margin-top:18px;font-size:12px;color:#818cf8;opacity:.7;text-align:center}
+</style>
+</head>
+<body>
+<div id="stars"></div>
+<div id="app">
+  <div id="hdr">
+    <div id="wake-badge" onclick="toggleWake()">
+      <span id="w-ico">🎙️</span>
+      <span id="w-txt">HEY BUDDY: ON</span>
+    </div>
+  </div>
+  <div id="ttl">
+    <div id="ttl-s">YOUR AI BUDDY</div>
+    <div id="ttl-n">Hy Buddy</div>
+  </div>
+  <div id="orb-wrap" onclick="orbTap()">
+    <div id="orb-glow"></div>
+    <div id="orb"><div id="orb-core"><span id="orb-ico">✦</span></div></div>
+  </div>
+  <div id="phase-lbl">Tap to speak</div>
+  <div id="status-lbl">👆 Tap the orb first to enable mic</div>
+  <div id="tx-lbl"></div>
+  <div id="resp-box"><p id="resp-p"></p></div>
+  <div id="chips-sec">
+    <div id="chips-lbl">Quick Commands</div>
+    <div id="chips-row">
+      <button class="chip" onclick="doChip(this)">What's the time?</button>
+      <button class="chip" onclick="doChip(this)">Weather today</button>
+      <button class="chip" onclick="doChip(this)">Alarm 5 minutes</button>
+      <button class="chip" onclick="doChip(this)">Open YouTube</button>
+      <button class="chip" onclick="doChip(this)">Open WhatsApp</button>
+      <button class="chip" onclick="doChip(this)">Tell me a joke</button>
+    </div>
+  </div>
+  <div id="hint-lbl">Say <b>"Hy Buddy"</b> or <b>"Hey Buddy"</b> anytime</div>
+</div>
+<script>
+(()=>{const c=document.getElementById("stars");for(let i=0;i<55;i++){const s=document.createElement("div");s.className="star";const z=Math.random()*2+.4;s.style.cssText=`width:${z}px;height:${z}px;opacity:${Math.random()*.5+.06};left:${Math.random()*100}%;top:${Math.random()*100}%;animation-duration:${Math.random()*4+2}s;animation-delay:${Math.random()*6}s`;c.appendChild(s);}})();
+const APPS={youtube:"https://m.youtube.com",maps:"https://maps.google.com",gmail:"https://mail.google.com",whatsapp:"https://web.whatsapp.com",spotify:"https://open.spotify.com",instagram:"https://www.instagram.com",twitter:"https://twitter.com",x:"https://twitter.com",linkedin:"https://www.linkedin.com",wikipedia:"https://en.m.wikipedia.org",amazon:"https://www.amazon.in",flipkart:"https://www.flipkart.com",google:"https://www.google.com",netflix:"https://www.netflix.com"};
+const PHASES={idle:{c1:"#818cf8",c2:"#c084fc",c3:"#f472b6",anim:"float 4s ease-in-out infinite",icon:"✦",label:"Tap to speak"},wake:{c1:"#facc15",c2:"#fb923c",c3:"#f87171",anim:"pulse .5s ease-in-out infinite",icon:"✶",label:"Hey Buddy! 👋"},listening:{c1:"#f87171",c2:"#fb923c",c3:"#facc15",anim:"pulse .5s ease-in-out infinite",icon:"◉",label:"Listening…"},thinking:{c1:"#38bdf8",c2:"#818cf8",c3:"#34d399",anim:"spin 1.8s linear infinite",icon:"◌",label:"Thinking…"},speaking:{c1:"#34d399",c2:"#38bdf8",c3:"#818cf8",anim:"wave 1.1s ease-in-out infinite",icon:"◆",label:"Speaking…"}};
+let micGranted=false,listening=false,wakeOn=true,phase="idle";
+let wakeRec=null,mainRec=null,wakeAlive=false,finalTx="",msgs=[];
+const orb=document.getElementById("orb"),orbGlow=document.getElementById("orb-glow"),orbIco=document.getElementById("orb-ico");
+const phaseLbl=document.getElementById("phase-lbl"),statusLbl=document.getElementById("status-lbl");
+const txLbl=document.getElementById("tx-lbl"),respBox=document.getElementById("resp-box"),respP=document.getElementById("resp-p");
+const wIco=document.getElementById("w-ico"),wTxt=document.getElementById("w-txt"),wBadge=document.getElementById("wake-badge");
+function setPhase(p){phase=p;const c=PHASES[p];orb.style.background=`conic-gradient(from 0deg,${c.c1},${c.c2},${c.c3},${c.c1})`;orb.style.boxShadow=`0 0 56px ${c.c1}60,0 0 100px ${c.c2}22`;orb.style.animation=c.anim;orbGlow.style.background=`radial-gradient(circle,${c.c1}44,${c.c2}18,transparent 68%)`;orbIco.textContent=c.icon;phaseLbl.textContent=c.label;phaseLbl.style.color=c.c1;}
+setPhase("idle");
+function setSt(t){statusLbl.textContent=t;}
+function showR(t){respP.textContent=t;respBox.style.display="block";respBox.style.animation="none";void respBox.offsetWidth;respBox.style.animation="fadeUp .4s ease";}
+function hideR(){respBox.style.display="none";}
+async function getMic(){if(micGranted)return true;setSt("Requesting mic… tap Allow in the popup");try{const s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(t=>t.stop());micGranted=true;setSt('✅ Mic ready! Say "Hy Buddy" anytime');return true;}catch(e){setSt("❌ Mic denied. In Chrome tap 🔒 → Site settings → Mic → Allow");return false;}}
+function speak(txt){window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang="en-IN";u.rate=1.05;u.pitch=1.08;const pick=()=>{const vs=window.speechSynthesis.getVoices();const v=vs.find(v=>v.lang.startsWith("en")&&(v.name.includes("Google")||v.name.includes("Natural")))||vs.find(v=>v.lang.startsWith("en"));if(v)u.voice=v;};pick();window.speechSynthesis.onvoiceschanged=pick;u.onstart=()=>setPhase("speaking");u.onend=()=>{setPhase("idle");afterSpeak();};u.onerror=()=>{setPhase("idle");afterSpeak();};window.speechSynthesis.speak(u);}
+function afterSpeak(){if(wakeOn&&micGranted)setTimeout(startWake,600);}
+function beep(){try{const ctx=new(window.AudioContext||window.webkitAudioContext)();const o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.value=920;g.gain.setValueAtTime(.18,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.18);o.start();o.stop(ctx.currentTime+.18);}catch{}}
+function killWake(){wakeAlive=false;if(wakeRec)try{wakeRec.abort();}catch{}wakeRec=null;}
+function startWake(){if(!wakeOn||!micGranted||listening||phase==="thinking"||phase==="speaking")return;killWake();wakeAlive=true;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;const rec=new SR();rec.lang="en-IN";rec.interimResults=false;rec.continuous=false;rec.onresult=e=>{const said=Array.from(e.results).map(r=>r[0].transcript.toLowerCase()).join(" ");if(/buddy/.test(said)){beep();setPhase("wake");setSt("Woke up! Speak now…");setTimeout(doListen,600);}};rec.onend=()=>{if(wakeAlive&&!listening)setTimeout(startWake,300);};rec.onerror=e=>{if(wakeAlive&&e.error!=="not-allowed")setTimeout(startWake,800);};wakeRec=rec;try{rec.start();}catch{}}
+function toggleWake(){wakeOn=!wakeOn;if(wakeOn){wBadge.classList.remove("off");wIco.textContent="🎙️";wTxt.textContent="HEY BUDDY: ON";if(micGranted)startWake();}else{killWake();wBadge.classList.add("off");wIco.textContent="🔇";wTxt.textContent="HEY BUDDY: OFF";}}
+function doListen(){if(listening)return;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){setSt("Use Chrome on Android.");return;}killWake();window.speechSynthesis.cancel();const rec=new SR();rec.lang="en-IN";rec.interimResults=true;rec.continuous=false;finalTx="";rec.onstart=()=>{listening=true;setPhase("listening");txLbl.textContent="";hideR();setSt("Speak now…");};rec.onresult=e=>{let i="",f="";for(const r of e.results){if(r.isFinal)f+=r[0].transcript;else i+=r[0].transcript;}if(f)finalTx=f;txLbl.textContent=`"${finalTx||i}"`;};rec.onend=()=>{listening=false;txLbl.textContent="";if(finalTx.trim())handleCmd(finalTx);else{setPhase("idle");setSt("Didn't hear you — tap to retry");if(wakeOn&&micGranted)setTimeout(startWake,600);}};rec.onerror=e=>{listening=false;setPhase("idle");const m={"not-allowed":"Mic blocked","no-speech":"No speech — try again","network":"Network error"};setSt(m[e.error]||"Error: "+e.error);if(wakeOn&&micGranted)setTimeout(startWake,800);};mainRec=rec;try{rec.start();}catch(e){listening=false;setPhase("idle");setSt("Mic error: "+e.message);}}
+async function orbTap(){if(!micGranted){const ok=await getMic();if(!ok)return;if(wakeOn)startWake();else doListen();return;}if(listening){mainRec&&mainRec.stop();return;}if(phase==="speaking"){window.speechSynthesis.cancel();setPhase("idle");afterSpeak();return;}if(phase==="thinking")return;killWake();doListen();}
+async function doChip(el){if(!micGranted){const ok=await getMic();if(!ok)return;if(wakeOn)startWake();}if(phase==="thinking")return;window.speechSynthesis.cancel();killWake();hideR();handleCmd(el.textContent.trim());}
+async function handleCmd(query){if(!query.trim())return;setPhase("thinking");txLbl.textContent="";hideR();msgs=[...msgs,{role:"user",content:query}].slice(-20);const q=query.toLowerCase().trim();if(/\btime\b/.test(q)&&!q.includes("weather")){const t=new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit",hour12:true});const m=`It's ${t}.`;msgs.push({role:"assistant",content:m});showR(m);speak(m);return;}if(/\b(date|today|what day)\b/.test(q)){const d=new Date().toLocaleDateString("en-IN",{weekday:"long",year:"numeric",month:"long",day:"numeric"});const m=`Today is ${d}.`;msgs.push({role:"assistant",content:m});showR(m);speak(m);return;}if(q.includes("alarm")){const mt=q.match(/(\d+)\s*(second|minute|hour)s?/);if(mt){const a=parseInt(mt[1]),u=mt[2],ms=a*(u==="second"?1000:u==="minute"?60000:3600000);const m=`Alarm set for ${a} ${u}${a!==1?"s":""}!`;msgs.push({role:"assistant",content:m});showR(m);speak(m);if(Notification.permission!=="granted")await Notification.requestPermission().catch(()=>{});setTimeout(()=>{const r="Your alarm is ringing! Time's up!";showR("⏰ "+r);speak(r);if(Notification.permission==="granted")new Notification("Hy Buddy ⏰",{body:`${a} ${u} alarm!`});},ms);}else speak("Say how long — like: alarm for 10 minutes.");return;}const callM=q.match(/(?:call|dial)\s+([\d\s+\-]+)/);if(callM){const n=callM[1].replace(/[\s\-]/g,"");showR(`Calling ${n}…`);speak(`Calling ${n}`);setTimeout(()=>{window.location.href=`tel:${n}`;},1500);return;}const openM=q.match(/open\s+(\w+)/);if(openM){const url=APPS[openM[1].toLowerCase()];if(url){showR(`Opening ${openM[1]}…`);speak(`Opening ${openM[1]}`);setTimeout(()=>window.open(url,"_blank"),1200);}else speak("I can open YouTube, WhatsApp, Gmail, Spotify, Instagram, Netflix, Maps and more.");return;}if(/\b(weather|temperature|forecast|rain|sunny|hot|cold|humid)\b/.test(q)){try{const pos=await new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,rej,{timeout:8000}));const{latitude:la,longitude:lo}=pos.coords;const d=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&current=temperature_2m,weathercode,windspeed_10m,relativehumidity_2m&timezone=auto`)).json();const c=d.current,wm={0:"Clear sky ☀️",1:"Mainly clear ⛅",2:"Partly cloudy ⛅",3:"Overcast ☁️",45:"Foggy 🌫️",51:"Drizzle 🌦️",61:"Light rain 🌧️",63:"Rain 🌧️",65:"Heavy rain 🌧️",80:"Showers 🌦️",95:"Thunderstorm ⛈️"};const m=`${wm[c.weathercode]||"Current weather"}, ${Math.round(c.temperature_2m)}°C, humidity ${c.relativehumidity_2m}%, wind ${Math.round(c.windspeed_10m)} km/h.`;msgs.push({role:"assistant",content:m});showR(m);speak(m);}catch{speak("Please allow location access and try again.");}return;}try{setSt("Connecting to AI…");const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,system:"You are Hy Buddy, a warm friendly AI voice assistant. Reply in 1–3 short sentences only. No markdown, no bullet points. Speak naturally like a helpful friend.",messages:msgs.slice(-20)})});const data=await res.json();const reply=data.content[0].text;msgs.push({role:"assistant",content:reply});showR(reply);speak(reply);setSt('🎙️ Say "Hy Buddy" anytime');}catch{const m="Couldn't connect — check your internet.";showR(m);speak(m);setPhase("idle");afterSpeak();}}
+</script>
+</body>
+</html>
